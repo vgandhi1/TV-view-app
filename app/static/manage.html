@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV Dashboard — Phone Companion</title>
+  <link rel="stylesheet" href="/static/css/manage.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>📱 TV Dashboard Companion</h1>
+        <p>Changes update your living room TV instantly.</p>
+      </div>
+      <a href="/" class="btn primary">Open TV View</a>
+    </header>
+
+    <!-- Widget Show / Hide & Add Custom Widget -->
+    <section class="card">
+      <h2>🧩 Show / Hide &amp; Add TV Widgets</h2>
+      <p class="hint-text">Tap any built-in widget to show (green) or hide it on the TV:</p>
+      <div id="widget-toggles" class="widget-toggle-grid"></div>
+
+      <h3 style="font-size:0.96rem;margin-top:6px;">➕ Add a Custom Widget to Screen</h3>
+      <form id="custom-widget-form" class="form-grid">
+        <select id="cw-type">
+          <option value="note">📝 Family Note / Reminder</option>
+          <option value="countdown">⏳ Event Countdown</option>
+          <option value="qr">🔗 QR Quick-Link Card</option>
+          <option value="embed">🌐 Live Web / Chart Embed</option>
+        </select>
+        <input id="cw-title" placeholder="Widget title (e.g. Guest Wi-Fi, Vacation)" required />
+        <select id="cw-column">
+          <option value="left">Left Column</option>
+          <option value="center">Center Column</option>
+          <option value="right">Right Column</option>
+        </select>
+        <input id="cw-content" placeholder="Note text or subtitle (optional)" />
+        <input id="cw-date" type="date" title="Target date (for Countdown)" />
+        <input id="cw-url" placeholder="URL (for QR Link or Chart/Web Embed)" />
+        <button type="submit" class="btn primary">+ Add Widget to TV</button>
+      </form>
+      <div id="manage-custom-widgets" class="item-list"></div>
+    </section>
+
+    <!-- Local City / ZIP for Weather, Local News & Weekend Events -->
+    <section class="card">
+      <h2>📍 Local City, News &amp; Weather</h2>
+      <p class="hint-text">Type any city or US ZIP (e.g. Moon Township, PA 15108) — weather, local news, and weekend events update automatically.</p>
+      <form id="city-lookup-form" class="form-grid">
+        <input id="city-query" placeholder="City, State or ZIP (e.g. Moon Township, PA 15108)" required />
+        <button type="submit" class="btn primary">Find &amp; Apply City</button>
+      </form>
+      <div class="pill-row">
+        <button id="toggle-local-news" class="btn success">📰 Local City News: ON</button>
+      </div>
+    </section>
+
+    <!-- Markets & Stock Watchlist -->
+    <section class="card">
+      <h2>📈 Markets &amp; Stock Watchlist</h2>
+      <div id="watchlist-chips" class="pill-row"></div>
+      <form id="stock-form" class="form-grid">
+        <input id="stock-symbol" placeholder="Add symbol (e.g. TSLA, AMZN, SPY, BTC-USD)" required />
+        <button type="submit" class="btn primary">Add Ticker</button>
+      </form>
+    </section>
+
+    <!-- Weekend Events -->
+    <section class="card">
+      <h2>🎉 Local Weekend Events</h2>
+      <p class="hint-text">Suggested events near your city (tap <strong>+ Pin</strong> to feature on the TV) or add your own below:</p>
+      <div id="suggested-we-list" class="item-list"></div>
+      <form id="weekend-event-form" class="form-grid">
+        <input id="we-title" placeholder="Custom event name (e.g. Moon Park Fest)" required />
+        <input id="we-when" placeholder="When (e.g. Sat • 11:00 AM)" value="Sat • 11:00 AM" />
+        <input id="we-venue" placeholder="Venue / Area (e.g. Moon Twp)" />
+        <button type="submit" class="btn primary">Pin Weekend Event</button>
+      </form>
+      <div id="manage-we-list" class="item-list"></div>
+    </section>
+
+    <!-- Daypart & Screensaver Controls -->
+    <section class="card">
+      <h2>🌅 Dayparting &amp; OLED Display Mode</h2>
+      <div class="pill-row" id="daypart-buttons">
+        <button class="btn" data-mode="auto">Auto Schedule</button>
+        <button class="btn" data-mode="morning">Morning (Bright)</button>
+        <button class="btn" data-mode="afternoon">Afternoon (Slate)</button>
+        <button class="btn" data-mode="evening">Evening (OLED Dark)</button>
+      </div>
+      <div class="pill-row">
+        <button id="toggle-screensaver" class="btn">🖼 Toggle Ambient Screensaver</button>
+        <button id="toggle-pixel-shift" class="btn">🛡 Pixel Shift: ON</button>
+      </div>
+    </section>
+
+    <!-- Tasks & Chores -->
+    <section class="card">
+      <h2>✓ Daily Tasks &amp; Family Chores</h2>
+      <form id="task-form" class="form-grid">
+        <input id="task-title" placeholder="New task or chore..." required />
+        <select id="task-assignee">
+          <option value="Household">Household</option>
+          <option value="Alex">Alex</option>
+          <option value="Jordan">Jordan</option>
+          <option value="Sam">Sam</option>
+        </select>
+        <input id="task-due" placeholder="Due (e.g. 6:00 PM)" value="Today" />
+        <select id="task-category">
+          <option value="daily">Daily Chore</option>
+          <option value="winddown">Evening Wind-Down</option>
+        </select>
+        <button type="submit" class="btn primary">Add Task</button>
+      </form>
+      <div id="manage-task-list" class="item-list"></div>
+    </section>
+
+    <!-- Parcels -->
+    <section class="card">
+      <h2>📦 Live Parcel Tracker</h2>
+      <form id="parcel-form" class="form-grid">
+        <input id="parcel-title" placeholder="Package item name..." required />
+        <select id="parcel-carrier">
+          <option value="Amazon">Amazon</option>
+          <option value="UPS">UPS</option>
+          <option value="USPS">USPS</option>
+          <option value="FedEx">FedEx</option>
+          <option value="DHL">DHL</option>
+        </select>
+        <input id="parcel-tracking" placeholder="Tracking number (optional)" />
+        <select id="parcel-status">
+          <option value="out_for_delivery">Out for Delivery</option>
+          <option value="in_transit" selected>In Transit</option>
+          <option value="label_created">Label Created</option>
+          <option value="delivered">Delivered</option>
+        </select>
+        <input id="parcel-eta" placeholder="ETA (e.g. Today by 5 PM)" value="Tomorrow" />
+        <button type="submit" class="btn primary">Track Parcel</button>
+      </form>
+      <div id="manage-parcel-list" class="item-list"></div>
+    </section>
+
+    <!-- Kitchen & Timers -->
+    <section class="card">
+      <h2>🍽 Kitchen, Dinner &amp; Cooking Timers</h2>
+      <form id="meal-form" class="form-grid">
+        <input id="meal-title" placeholder="Tonight's dinner..." required />
+        <input id="meal-prep" placeholder="Prep time (e.g. 25 min)" value="30 min" />
+        <input id="meal-notes" placeholder="Prep reminder / notes" />
+        <button type="submit" class="btn primary">Update Dinner</button>
+      </form>
+      <div class="pill-row">
+        <button class="btn success" data-quick-timer="5" data-timer-name="Pasta">⏱ +5m Pasta</button>
+        <button class="btn success" data-quick-timer="12" data-timer-name="Oven">⏱ +12m Oven</button>
+        <button class="btn success" data-quick-timer="20" data-timer-name="Roast">⏱ +20m Roast</button>
+      </div>
+      <div id="manage-timer-list" class="item-list"></div>
+    </section>
+
+    <!-- Smart Home Security -->
+    <section class="card">
+      <h2>🔒 Smart Home &amp; Security Check</h2>
+      <div class="pill-row">
+        <button id="toggle-front-door" class="btn">Front Door: Locked</button>
+        <button id="toggle-garage" class="btn">Garage: Closed</button>
+      </div>
+    </section>
+
+    <!-- Location & Weather Settings -->
+    <section class="card">
+      <h2>⚙ Display &amp; Advanced Coordinates</h2>
+      <form id="settings-form" class="form-grid">
+        <input id="set-household" placeholder="Household Name" />
+        <input id="set-city" placeholder="City Name" />
+        <input id="set-zip" placeholder="ZIP Code" />
+        <input id="set-lat" type="number" step="0.0001" placeholder="Latitude" />
+        <input id="set-lon" type="number" step="0.0001" placeholder="Longitude" />
+        <select id="set-unit">
+          <option value="fahrenheit">Fahrenheit (°F)</option>
+          <option value="celsius">Celsius (°C)</option>
+        </select>
+        <select id="set-clock">
+          <option value="12h">12-Hour Clock</option>
+          <option value="24h">24-Hour Clock</option>
+        </select>
+        <button type="submit" class="btn primary">Save Settings</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">Updated TV!</div>
+  <script src="/static/js/manage.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <title>Smart TV Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/dashboard.css" />
+</head>
+<body class="theme-afternoon">
+  <div id="tv-shell" class="tv-shell">
+    <!-- ==================== TOP BAR (10% HEIGHT) ==================== -->
+    <header class="top-bar">
+      <div class="clock-group">
+        <div>
+          <span id="clock-time" class="clock-time">--:--</span><span id="clock-ampm" class="clock-ampm"></span>
+        </div>
+        <div class="date-stack">
+          <div id="clock-date" class="clock-date">Loading date...</div>
+          <div class="daypart-row">
+            <button id="daypart-pill" class="daypart-pill" title="Click or press M/A/E to preview Dayparting modes">
+              <span id="daypart-icon">☀</span>
+              <span id="daypart-label">Syncing...</span>
+            </button>
+            <button id="fullscreen-btn" class="daypart-pill fullscreen-btn" title="Enter true fullscreen without URL bar (Shortcut: F)">
+              <span>⛶</span>
+              <span>Fullscreen</span>
+            </button>
+            <span id="household-name" class="household-label">Home Command</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-metrics">
+        <div class="metric-chip">
+          <div id="top-weather-icon" class="weather-now-icon"></div>
+          <div>
+            <div id="top-weather-temp" class="metric-main">--°</div>
+            <div id="top-weather-cond" class="metric-sub">Loading weather</div>
+          </div>
+        </div>
+
+        <div class="metric-chip">
+          <div>
+            <div id="top-indoor-temp" class="metric-main">--°</div>
+            <div id="top-indoor-sub" class="metric-sub">Indoor • --% RH</div>
+          </div>
+        </div>
+
+        <div id="top-alert-badge" class="alert-badge ok">
+          <span id="top-alert-icon">●</span>
+          <span id="top-alert-text">All Systems Normal</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="companion-btn" type="button" class="companion-box" title="Open Controls & URL Drawer (Shortcut: C) or scan QR on phone">
+          <div class="companion-text">
+            <div class="companion-title">⚙ Controls &amp; Phone</div>
+            <div id="companion-url-sub" class="companion-sub">Scan QR • Click for Menu</div>
+          </div>
+          <div id="companion-qr" class="qr-frame"></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TOP HIGHLIGHTS STRIP: MARKETS & WEEKEND EVENTS ==================== -->
+    <section id="top-highlights-strip" class="top-highlights-strip">
+      <article id="card-markets" class="tv-card strip-card">
+        <div class="strip-header">
+          <div class="card-title-group">
+            <span class="card-icon">📈</span>
+            <h2 class="card-title">Markets &amp; Finance</h2>
+          </div>
+          <span id="markets-status-badge" class="card-badge emerald">Live Quotes</span>
+        </div>
+        <div id="markets-strip" class="markets-strip"></div>
+      </article>
+
+      <article id="card-weekend-events" class="tv-card strip-card">
+        <div class="strip-header">
+          <div class="card-title-group">
+            <span class="card-icon">🎉</span>
+            <h2 class="card-title" id="weekend-events-heading">Weekend Events Near You</h2>
+          </div>
+          <span id="weekend-city-badge" class="card-badge accent">This Weekend</span>
+        </div>
+        <div id="weekend-events-strip" class="weekend-events-strip"></div>
+      </article>
+    </section>
+
+    <!-- ==================== 12-COLUMN MAIN GRID ==================== -->
+    <main id="main-grid" class="main-grid">
+      <!-- LEFT COLUMN (4 cols ~35%): Daily Tasks & Family Chores -->
+      <section class="col-left" id="col-left">
+        <article class="tv-card tasks-card" id="card-tasks">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon">✓</span>
+              <h2 class="card-title" id="tasks-heading">Daily Tasks &amp; Family Chores</h2>
+            </div>
+            <span id="tasks-count-badge" class="card-badge emerald">0 / 0</span>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Daily Household Progress</span>
+              <span id="tasks-progress-pct" class="progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="tasks-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="task-list" class="task-list"></div>
+        </article>
+      </section>
+
+      <!-- CENTER COLUMN (5 cols ~40%): Weather/Commute + Parcels + Dinner/Calendar -->
+      <section class="col-center" id="center-column">
+        <!-- Hyper-Local Weather, 4-Hr Rain Graph & Live Commute -->
+        <article class="tv-card weather-commute-card" id="card-weather">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon">⛅</span>
+              <h2 class="card-title" id="weather-card-title">Hyper-Local Weather &amp; Commute</h2>
+            </div>
+            <span id="weather-uv-badge" class="card-badge accent">UV -- • H --° / L --°</span>
+          </div>
+
+          <div class="weather-commute-grid">
+            <div class="rain-chart-box">
+              <div class="sub-label">
+                <span>4-Hour Rain Probability</span>
+                <span id="weather-wind-sub">Wind --</span>
+              </div>
+              <div id="rain-bars" class="rain-bars"></div>
+            </div>
+
+            <div class="commute-box" id="commute-box">
+              <div class="sub-label">
+                <span id="commute-heading">Live Commute</span>
+                <span id="commute-status-tag">Updated now</span>
+              </div>
+              <div id="commute-list"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Live Parcel Tracker -->
+        <article class="tv-card parcels-card" id="card-parcels">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon">📦</span>
+              <h2 class="card-title">Live Parcel Tracker</h2>
+            </div>
+            <span id="parcels-badge" class="card-badge amber">0 Active</span>
+          </div>
+          <div id="parcel-list" class="parcel-list"></div>
+        </article>
+
+        <!-- Bottom Split: Kitchen "What's for Dinner?" + Calendar Agenda -->
+        <div class="center-bottom-split" id="card-dinner-cal">
+          <article class="tv-card" id="card-dinner">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon">🍽</span>
+                <h2 class="card-title">What's for Dinner?</h2>
+              </div>
+              <span id="dinner-prep-badge" class="card-badge">Tonight</span>
+            </div>
+            <div id="dinner-content"></div>
+          </article>
+
+          <article class="tv-card" id="card-calendar">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon">📅</span>
+                <h2 class="card-title">Today's Agenda</h2>
+              </div>
+              <span id="cal-count-badge" class="card-badge">0 Events</span>
+            </div>
+            <div id="calendar-list" class="calendar-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (3 cols ~25%): Local News w/ QR Handoff + Smart Home & Energy Pulse -->
+      <section class="col-right" id="col-right">
+        <article class="tv-card news-card" id="card-news">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon">📰</span>
+              <h2 class="card-title" id="news-heading">Local News</h2>
+            </div>
+            <span class="card-badge accent">Scan QR</span>
+          </div>
+          <div id="news-list" class="news-list"></div>
+        </article>
+
+        <article class="tv-card smarthome-card" id="card-smarthome">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon">⚡</span>
+              <h2 class="card-title">Home &amp; Energy Pulse</h2>
+            </div>
+            <span id="sh-iaq-badge" class="card-badge emerald">IAQ Good</span>
+          </div>
+
+          <div class="sh-grid">
+            <div class="sh-tile">
+              <div class="sh-label">Solar / Load</div>
+              <div id="sh-energy-val" class="sh-val good">-- kW</div>
+            </div>
+            <div class="sh-tile">
+              <div class="sh-label">Air Quality</div>
+              <div id="sh-iaq-val" class="sh-val">-- ppm</div>
+            </div>
+          </div>
+
+          <svg id="energy-spark" class="energy-spark" viewBox="0 0 240 42" preserveAspectRatio="none"></svg>
+
+          <div id="security-banner" class="security-banner secure">
+            <span id="security-text">🔒 All Doors Locked &amp; Garage Closed</span>
+            <span id="security-mode">Armed</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- ==================== BOTTOM TICKER (5% HEIGHT) ==================== -->
+    <footer id="ticker-bar" class="ticker-bar">
+      <div class="ticker-label">LIVE FEED</div>
+      <div class="ticker-viewport">
+        <div id="ticker-track" class="ticker-track"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== IN-APP SLIDE-OVER CONTROL & URL DRAWER ==================== -->
+  <div id="control-drawer-backdrop" class="drawer-backdrop" aria-hidden="true">
+    <aside class="control-drawer" role="dialog" aria-label="TV Controls and URL">
+      <div class="drawer-header">
+        <div class="drawer-url-group">
+          <div class="drawer-title">TV Controls &amp; URL</div>
+          <div id="drawer-url-display" class="drawer-url">http://localhost:3000</div>
+        </div>
+        <div class="drawer-actions">
+          <button id="drawer-fullscreen-btn" type="button" class="daypart-pill">⛶ Toggle Fullscreen</button>
+          <a id="drawer-open-tab" href="/manage" target="_blank" class="daypart-pill">↗ New Tab</a>
+          <button id="drawer-close-btn" type="button" class="daypart-pill drawer-close">✕ Close</button>
+        </div>
+      </div>
+      <iframe id="drawer-iframe" class="drawer-iframe" title="Dashboard Controls"></iframe>
+    </aside>
+  </div>
+
+  <!-- ==================== AMBIENT SCREENSAVER OVERLAY ==================== -->
+  <div id="screensaver" class="screensaver" title="Click or press any key to wake dashboard">
+    <div id="screensaver-earth" class="screensaver-earth"></div>
+    <div id="screensaver-bg" class="screensaver-bg"></div>
+    <div id="screensaver-float" class="screensaver-float">
+      <div id="ss-time" class="ss-time">--:--</div>
+      <div id="ss-meta" class="ss-meta">Ambient Mode • OLED Burn-In Protection Active</div>
+    </div>
+    <div class="ss-hint">Press S or tap anywhere to return to dashboard</div>
+  </div>
+
+  <script src="/static/js/qr.js"></script>
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# ==============================================================================
+# Caddy Reverse Proxy for Raspberry Pi Smart TV Dashboard
+#
+# By default, DASHBOARD_DOMAIN is ":80", serving your TV dashboard cleanly at:
+#   http://tvdashboard.local        (TV View — no :3000 needed!)
+#   http://tvdashboard.local/manage (Phone Companion)
+#
+# For automatic Let's Encrypt HTTPS with your own domain, set in .env:
+#   DASHBOARD_DOMAIN=tv.yourdomain.com
+#   PUBLIC_BASE_URL=https://tv.yourdomain.com
+#
+# For local LAN HTTPS with Caddy's internal CA, set in .env:
+#   DASHBOARD_DOMAIN=tvdashboard.local
+#   (and uncomment `tls internal` below)
+# ==============================================================================
+
+{$DASHBOARD_DOMAIN::80} {
+	# Uncomment the next line if using a .local / .home.arpa domain with HTTPS:
+	# tls internal
+
+	encode zstd gzip
+
+	# Server-Sent Events (/api/events): flush immediately so phone edits hit the TV live
+	handle /api/events {
+		reverse_proxy dashboard-web:3000 {
+			flush_interval -1
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Main Smart TV Dashboard & Phone Companion
+	handle {
+		reverse_proxy dashboard-web:3000 {
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
